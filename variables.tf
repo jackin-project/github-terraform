@@ -17,10 +17,11 @@ variable "github_token" {
 variable "repository_policies" {
   description = "Authoritative map of managed repository names to their protection policy configuration"
   type = map(object({
-    visibility          = string # "public" | "private"
-    required_checks     = list(string)
-    required_check_apps = optional(map(number), {}) # check context => id of the app that must post it
-    no_ci_reason        = optional(string)
+    visibility                    = string # "public" | "private"
+    required_checks               = list(string)
+    required_check_apps           = optional(map(number), {}) # check context => id of the app that must post it
+    strict_required_status_checks = optional(bool, false)     # require the branch to be up to date before merging
+    no_ci_reason                  = optional(string)
   }))
   default = {
     # The current Velnor CI aggregator is Required, posted by GitHub Actions
@@ -29,14 +30,17 @@ variable "repository_policies" {
     # commit status can satisfy it. Ids come from live check-runs
     # (gh api repos/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | {name, app: .app.slug, id: .app.id}').
     "homebrew-tap" = {
-      visibility          = "public"
-      required_checks     = ["Required", "DCO"]
-      required_check_apps = { Required = 15368, DCO = 974774 }
+      visibility = "public"
+      # Review completion is posted by the jackin-review-completion app (id 5399768).
+      required_checks               = ["Required", "DCO", "Review completion"]
+      required_check_apps           = { Required = 15368, DCO = 974774, "Review completion" = 5399768 }
+      strict_required_status_checks = true
     }
     "jackin" = {
-      visibility          = "public"
-      required_checks     = ["Required", "DCO"]
-      required_check_apps = { Required = 15368, DCO = 974774 }
+      visibility                    = "public"
+      required_checks               = ["Required", "DCO"]
+      required_check_apps           = { Required = 15368, DCO = 974774 }
+      strict_required_status_checks = true
     }
     "jackin-agent-smith" = {
       visibility          = "public"

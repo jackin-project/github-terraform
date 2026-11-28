@@ -33,7 +33,10 @@ settings and Actions policies in `organization.tf`.
    app or commit status can satisfy it: `Required` and `Policy` come from
    GitHub Actions (15368), `DCO` from the cncf DCO-2 app (974774). Read ids
    from live data, never from memory:
-   `gh api repos/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | {name, app: .app.slug, id: .app.id}'`. Repos with no CI use `required_checks = []` plus a non-empty
+   `gh api repos/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | {name, app: .app.slug, id: .app.id}'`.
+   `strict_required_status_checks` (default `false`) sets whether the branch must
+   be up to date before merging; `jackin` and `homebrew-tap` set it `true`.
+   Repos with no CI use `required_checks = []` plus a non-empty
    `no_ci_reason` and extend the allowlist check in `checks.tf`. Always add
    the name to the mandatory list in `mandatory_target_repositories_present`
    in `checks.tf` (updating its count and message).

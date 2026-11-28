@@ -4,10 +4,11 @@
 variable "repository_policies" {
   description = "Map of repository names to their protection policy configurations"
   type = map(object({
-    visibility          = string # "public" | "private"
-    required_checks     = list(string)
-    required_check_apps = optional(map(number), {}) # check context => id of the app that must post it
-    no_ci_reason        = optional(string)
+    visibility                    = string # "public" | "private"
+    required_checks               = list(string)
+    required_check_apps           = optional(map(number), {}) # check context => id of the app that must post it
+    strict_required_status_checks = optional(bool, false)     # require the branch to be up to date before merging
+    no_ci_reason                  = optional(string)
   }))
 
   validation {
