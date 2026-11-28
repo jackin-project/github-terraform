@@ -4,9 +4,10 @@
 variable "repository_policies" {
   description = "Map of repository names to their protection policy configurations"
   type = map(object({
-    visibility      = string # "public" | "private"
-    required_checks = list(string)
-    no_ci_reason    = optional(string)
+    visibility          = string # "public" | "private"
+    required_checks     = list(string)
+    required_check_apps = optional(map(number), {}) # check context => id of the app that must post it
+    no_ci_reason        = optional(string)
   }))
 
   validation {
@@ -31,5 +32,13 @@ variable "repository_policies" {
       )
     ])
     error_message = "Each entry must satisfy: non-empty blank-free required_checks with null no_ci_reason, XOR empty checks with non-empty no_ci_reason."
+  }
+
+  validation {
+    condition = alltrue([
+      for name, config in var.repository_policies :
+      alltrue([for c in keys(config.required_check_apps) : contains(config.required_checks, c)])
+    ])
+    error_message = "required_check_apps may only name contexts listed in required_checks."
   }
 }

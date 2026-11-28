@@ -7,7 +7,7 @@ settings plus `protect-main` and `protect-tags` rulesets.
 ## Layout
 
 - `variables.tf` — `repository_policies` inventory (single source of truth).
-- `locals.tf` — `check_templates` copy-paste source for check lists.
+- `locals.tf` — `check_templates` copy-paste source for check lists and their app ids.
 - `repositories.tf` — `module.repository_policy` wiring.
 - `organization.tf` — organization settings and Actions/workflow permissions.
 - `modules/repository-policy/` — shared policy module (identical across orgs).
@@ -26,9 +26,14 @@ settings and Actions policies in `organization.tf`.
 ## Adding a repository
 
 1. Add one entry to `repository_policies` in `variables.tf`, copying a check
-   list from `locals.tf` (`standard` = `["Required", "DCO"]`, `policy` =
-   `["Policy"]`); bespoke checks inline with a comment citing the producing
-   workflow. Repos with no CI use `required_checks = []` plus a non-empty
+   list and its `required_check_apps` from `locals.tf` (`standard` =
+   `["Required", "DCO"]`, `policy` = `["Policy"]`); bespoke checks inline with
+   a comment citing the producing workflow. Every required check must name the
+   app that posts it in `required_check_apps` (validated), so no other job,
+   app or commit status can satisfy it: `Required` and `Policy` come from
+   GitHub Actions (15368), `DCO` from the cncf DCO-2 app (974774). Read ids
+   from live data, never from memory:
+   `gh api repos/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | {name, app: .app.slug, id: .app.id}'`. Repos with no CI use `required_checks = []` plus a non-empty
    `no_ci_reason` and extend the allowlist check in `checks.tf`. Always add
    the name to the mandatory list in `mandatory_target_repositories_present`
    in `checks.tf` (updating its count and message).
