@@ -24,3 +24,8 @@ output "repository_ids" {
   description = "Map of repository name to repository ID"
   value       = module.repository_policy.repository_ids
 }
+
+output "required_check_apps" {
+  description = "Map of repository name to the app id pinned to each required status-check context"
+  value       = module.repository_policy.required_check_apps
+}

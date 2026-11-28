@@ -47,3 +47,10 @@ output "ruleset_enforcement" {
     }
   }
 }
+
+output "required_check_apps" {
+  description = "Map of repository name to the app id pinned to each required status-check context"
+  value = {
+    for k, v in var.repository_policies : k => v.required_check_apps
+  }
+}
