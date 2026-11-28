@@ -31,9 +31,11 @@ variable "repository_policies" {
     # (gh api repos/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | {name, app: .app.slug, id: .app.id}').
     "homebrew-tap" = {
       visibility = "public"
-      # Review completion is posted by the jackin-review-completion app (id 5399768).
-      required_checks               = ["Required", "DCO", "Review completion"]
-      required_check_apps           = { Required = 15368, DCO = 974774, "Review completion" = 5399768 }
+      # "Review completion" (jackin-review-completion app, old velnor-actions adapter) is no longer
+      # required: it failed on every PR, so no PR could merge without a bypass (owner decision
+      # 2026-11-28; replacement tracked in tailrocks/velnor-new#3112).
+      required_checks               = ["Required", "DCO"]
+      required_check_apps           = { Required = 15368, DCO = 974774 }
       strict_required_status_checks = true
     }
     "jackin" = {
