@@ -46,7 +46,7 @@ variable "repository_policies" {
   validation {
     condition = alltrue([
       for name, config in var.repository_policies :
-      alltrue([for c in config.required_checks : contains(keys(config.required_check_apps), c)])
+      alltrue([for c in config.required_checks : lookup(config.required_check_apps, c, null) != null])
     ])
     error_message = "Every required check must be pinned to the app that posts it in required_check_apps."
   }
