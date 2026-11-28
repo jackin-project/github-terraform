@@ -118,4 +118,12 @@ variable "repository_policies" {
     ])
     error_message = "Every required check must be pinned to the app that posts it in required_check_apps."
   }
+
+  validation {
+    condition = alltrue([
+      for name, config in var.repository_policies :
+      !contains(config.required_checks, "DCO") || lookup(config.required_check_apps, "DCO", null) == 974774
+    ])
+    error_message = "Every repository that requires DCO must pin it to the cncf DCO-2 app (id 974774)."
+  }
 }

@@ -53,16 +53,6 @@ check "jackin_terraform_required_checks_match_ci" {
   }
 }
 
-check "dco_pinned_to_dco2_app" {
-  assert {
-    condition = alltrue([
-      for name, policy in var.repository_policies :
-      !contains(policy.required_checks, "DCO") || lookup(policy.required_check_apps, "DCO", null) == 974774
-    ])
-    error_message = "Every repository that requires DCO must pin it to the cncf DCO-2 app (id 974774)."
-  }
-}
-
 check "update_branch_suggestions_disabled" {
   assert {
     condition = alltrue([
